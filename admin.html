@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sherwani Sons — Admin Panel</title>
+  <style>
+    :root {
+      --accent:#C9A84C; --bg:#0E0C09; --card:#1A1714;
+      --border:rgba(201,168,76,.15); --text:#fff; --muted:rgba(255,255,255,.45);
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:var(--bg);color:var(--text);font-family:'Segoe UI',sans-serif;min-height:100vh}
+    /* Layout */
+    .admin-wrap{display:flex;min-height:100vh}
+    .sidebar{width:220px;background:#111009;border-right:1px solid var(--border);flex-shrink:0;padding:24px 0;position:sticky;top:0;height:100vh;overflow-y:auto}
+    .sidebar-logo{padding:0 20px 24px;font-size:16px;font-weight:700;color:var(--accent);letter-spacing:.05em;border-bottom:1px solid var(--border);margin-bottom:16px}
+    .sb-item{padding:11px 20px;cursor:pointer;font-size:13px;color:var(--muted);border-left:3px solid transparent;transition:all .2s;display:flex;align-items:center;gap:10px}
+    .sb-item:hover,.sb-item.active{color:var(--text);background:rgba(201,168,76,.07);border-left-color:var(--accent)}
+    .main{flex:1;padding:32px;overflow-x:hidden}
+    .page{display:none} .page.active{display:block}
+    /* Header */
+    .page-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:12px}
+    .page-title{font-size:22px;font-weight:700}
+    .page-title span{color:var(--accent)}
+    /* Cards */
+    .card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:20px;margin-bottom:16px}
+    /* Form elements */
+    label{font-size:12px;color:var(--muted);display:block;margin-bottom:5px;margin-top:14px;letter-spacing:.05em;text-transform:uppercase}
+    input,textarea,select{width:100%;padding:10px 12px;background:#0a0906;border:1px solid var(--border);color:#fff;border-radius:4px;font-size:13px;outline:none;transition:border .2s}
+    input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+    textarea{resize:vertical;min-height:80px}
+    /* Buttons */
+    .btn{padding:10px 20px;border:none;border-radius:4px;cursor:pointer;font-size:13px;font-weight:600;letter-spacing:.05em;transition:all .2s}
+    .btn-primary{background:var(--accent);color:#0a0906}
+    .btn-primary:hover{background:#d4b060}
+    .btn-danger{background:rgba(180,50,50,.15);color:#e06060;border:1px solid rgba(180,50,50,.3)}
+    .btn-danger:hover{background:rgba(180,50,50,.3)}
+    .btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border)}
+    .btn-ghost:hover{color:var(--text);border-color:rgba(255,255,255,.3)}
+    /* Grid 2-col */
+    .g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+    @media(max-width:700px){.g2,.g3{grid-template-columns:1fr}}
+    /* Product list */
+    .prod-row{display:flex;align-items:center;gap:14px;padding:14px;background:var(--card);border:1px solid var(--border);border-radius:6px;margin-bottom:10px;cursor:pointer;transition:border .2s}
+    .prod-row:hover{border-color:rgba(201,168,76,.4)}
+    .pr-thumb{width:52px;height:52px;border-radius:4px;object-fit:cover;background:#111}
+    .pr-info{flex:1}
+    .pr-name{font-size:14px;font-weight:600}
+    .pr-meta{font-size:11px;color:var(--muted);margin-top:2px}
+    .pr-price{font-size:14px;color:var(--accent);white-space:nowrap}
+    .pr-actions{display:flex;gap:8px}
+    /* Image list in editor */
+    .img-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+    .img-chip{display:flex;align-items:center;gap:6px;background:#111;border:1px solid var(--border);border-radius:4px;padding:4px 8px;font-size:11px}
+    .img-chip button{background:none;border:none;color:#e06060;cursor:pointer;font-size:13px;line-height:1}
+    /* Badge */
+    .badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:.05em}
+    .badge-new{background:rgba(76,175,80,.15);color:#4caf50;border:1px solid rgba(76,175,80,.3)}
+    .badge-hot{background:rgba(244,67,54,.15);color:#ef5350;border:1px solid rgba(244,67,54,.3)}
+    /* Stats */
+    .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-bottom:28px}
+    .stat-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:20px}
+    .stat-num{font-size:28px;font-weight:700;color:var(--accent)}
+    .stat-lab{font-size:12px;color:var(--muted);margin-top:4px}
+    /* Cat list */
+    .cat-row{display:flex;align-items:center;gap:12px;padding:12px;background:var(--card);border:1px solid var(--border);border-radius:6px;margin-bottom:8px}
+    .cat-swatch{width:36px;height:36px;border-radius:4px;flex-shrink:0}
+    .cat-row-info{flex:1}
+    .cat-row-label{font-size:14px;font-weight:600}
+    .cat-row-id{font-size:11px;color:var(--muted)}
+    /* Toast */
+    #aToast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(20px);background:#1a1714;border:1px solid var(--accent);color:var(--accent);padding:12px 24px;border-radius:4px;font-size:13px;opacity:0;transition:all .3s;pointer-events:none;z-index:9999;white-space:nowrap}
+    #aToast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+    /* Color editor */
+    .color-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+    .color-chip{width:32px;height:32px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:.2s;position:relative}
+    .color-chip.active{border-color:#fff}
+    .color-chip .del-c{position:absolute;top:-4px;right:-4px;width:14px;height:14px;border-radius:50%;background:#e06060;color:#fff;font-size:8px;display:none;align-items:center;justify-content:center;cursor:pointer}
+    .color-chip:hover .del-c{display:flex}
+    .back-link{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;cursor:pointer;margin-bottom:20px;transition:.2s}
+    .back-link:hover{color:var(--text)}
+    /* Scrollbar */
+    ::-webkit-scrollbar{width:4px;height:4px}
+    ::-webkit-scrollbar-track{background:#111}
+    ::-webkit-scrollbar-thumb{background:rgba(201,168,76,.3);border-radius:2px}
+  </style>
+</head>
+<body>
+<div class="admin-wrap">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-logo">⚙ Admin Panel</div>
+    <div class="sb-item active" onclick="showPage('dashboard')">📊 Dashboard</div>
+    <div class="sb-item" onclick="showPage('products')">🧣 Products</div>
+    <div class="sb-item" onclick="showPage('categories')">🗂 Categories</div>
+    <div class="sb-item" onclick="showPage('store')">🏪 Store Settings</div>
+    <div class="sb-item" onclick="showPage('export')">💾 Export / Backup</div>
+    <div style="margin-top:auto;padding:20px">
+      <a href="index.html" style="display:block;text-align:center;padding:10px;background:rgba(201,168,76,.1);border:1px solid var(--border);border-radius:4px;color:var(--accent);text-decoration:none;font-size:12px">← View Website</a>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-hd">
+        <div class="page-title">Welcome back, <span>Sherwani Sons</span></div>
+        <a href="index.html" class="btn btn-ghost">← View Website</a>
+      </div>
+      <div class="stats-grid" id="statsGrid"></div>
+      <div class="card">
+        <div style="font-size:15px;font-weight:600;margin-bottom:12px">Quick Actions</div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px">
+          <button class="btn btn-primary" onclick="showPage('products');openNewProduct()">+ Add New Product</button>
+          <button class="btn btn-ghost" onclick="showPage('categories')">Manage Categories</button>
+          <button class="btn btn-ghost" onclick="showPage('store')">Store Settings</button>
+          <button class="btn btn-ghost" onclick="showPage('export')">Export Data</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRODUCTS -->
+    <div class="page" id="page-products">
+      <!-- LIST VIEW -->
+      <div id="prodList">
+        <div class="page-hd">
+          <div class="page-title">Products <span id="prodCount"></span></div>
+          <button class="btn btn-primary" onclick="openNewProduct()">+ Add Product</button>
+        </div>
+        <div id="prodListItems"></div>
+      </div>
+      <!-- EDITOR VIEW -->
+      <div id="prodEditor" style="display:none">
+        <div class="back-link" onclick="closeProdEditor()">← Back to Products</div>
+        <div class="page-hd">
+          <div class="page-title" id="editorTitle">Edit Product</div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-danger" id="btnDeleteProd" onclick="deleteProduct()">Delete</button>
+            <button class="btn btn-primary" onclick="saveProduct()">Save Changes</button>
+          </div>
+        </div>
+        <div class="g2">
+          <div class="card">
+            <div style="font-weight:600;margin-bottom:4px">Basic Info</div>
+            <label>Product Name</label>
+            <input id="eN" placeholder="e.g. Ivory Pearl Sherwani">
+            <label>Fabric / Material</label>
+            <input id="eF" placeholder="e.g. Raw Silk · Pearl Buttons">
+            <label>Description</label>
+            <textarea id="eD" placeholder="Describe the product..."></textarea>
+            <label>Category</label>
+            <select id="eCat"></select>
+            <label>Badge</label>
+            <select id="eBadge">
+              <option value="">None</option>
+              <option value="new">NEW</option>
+              <option value="hot">HOT</option>
+            </select>
+          </div>
+          <div class="card">
+            <div style="font-weight:600;margin-bottom:4px">Pricing</div>
+            <label>Selling Price (₹)</label>
+            <input id="eP" type="number" placeholder="28500">
+            <label>Original Price (₹) — 0 for no discount</label>
+            <input id="eOP" type="number" placeholder="0">
+            <div style="font-weight:600;margin-top:20px;margin-bottom:4px">Sizes Available</div>
+            <div style="color:var(--muted);font-size:12px;margin-bottom:8px">Check all sizes you carry:</div>
+            <div id="eSzGrid" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div style="font-weight:600;margin-bottom:8px">Product Images</div>
+          <div style="color:var(--muted);font-size:12px;margin-bottom:10px">Enter image paths (relative to website folder). First image = main photo on product card.</div>
+          <div style="display:flex;gap:8px">
+            <input id="imgInput" placeholder="images/yourphoto.jpg" style="flex:1">
+            <button class="btn btn-ghost" onclick="addImage()">+ Add</button>
+          </div>
+          <div class="img-list" id="imgList"></div>
+        </div>
+        <div class="card">
+          <div style="font-weight:600;margin-bottom:8px">Product Video <span style="font-size:11px;color:var(--muted);font-weight:400">(optional)</span></div>
+          <div style="color:var(--muted);font-size:12px;margin-bottom:8px">Enter path to video file (e.g. videos/sherwani1.mp4)</div>
+          <input id="eVid" placeholder="videos/demo.mp4">
+        </div>
+        <div class="card">
+          <div style="font-weight:600;margin-bottom:8px">Colour Swatches</div>
+          <div style="color:var(--muted);font-size:12px;margin-bottom:10px">Pick colours shown in product modal:</div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <input type="color" id="colPicker" value="#C9A84C" style="width:40px;height:36px;padding:2px;cursor:pointer;flex:none">
+            <button class="btn btn-ghost" onclick="addColor()">+ Add Colour</button>
+          </div>
+          <div class="color-row" id="colorRow"></div>
+        </div>
+        <div class="card">
+          <div style="font-weight:600;margin-bottom:8px">Card Background</div>
+          <div style="color:var(--muted);font-size:12px;margin-bottom:8px">CSS gradient shown on product card when no image:</div>
+          <input id="eBg" placeholder="linear-gradient(135deg,#1E1510,#3D2B0F 50%,#1E1510)">
+        </div>
+      </div>
+    </div>
+
+    <!-- CATEGORIES -->
+    <div class="page" id="page-categories">
+      <div class="page-hd">
+        <div class="page-title">Categories</div>
+        <button class="btn btn-primary" onclick="openNewCat()">+ Add Category</button>
+      </div>
+      <div id="catListItems"></div>
+      <!-- Cat Editor -->
+      <div id="catEditor" class="card" style="display:none;margin-top:20px">
+        <div style="font-weight:600;margin-bottom:14px" id="catEditorTitle">Edit Category</div>
+        <div class="g2">
+          <div>
+            <label>Category ID (no spaces, lowercase)</label>
+            <input id="cId" placeholder="e.g. sherwani">
+            <label>Display Label</label>
+            <input id="cLabel" placeholder="e.g. Wedding Sherwanis">
+            <label>Sub-label (shown under card)</label>
+            <input id="cSub" placeholder="e.g. Premium Collection">
+          </div>
+          <div>
+            <label>Card Background (CSS gradient)</label>
+            <input id="cBg" placeholder="linear-gradient(to bottom,#1A1714,#2C2416)">
+            <div style="margin-top:10px;height:80px;border-radius:6px;border:1px solid var(--border)" id="cBgPreview"></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:16px">
+          <button class="btn btn-primary" onclick="saveCat()">Save Category</button>
+          <button class="btn btn-ghost" onclick="closeCatEditor()">Cancel</button>
+          <button class="btn btn-danger" id="btnDeleteCat" onclick="deleteCat()" style="margin-left:auto">Delete</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STORE SETTINGS -->
+    <div class="page" id="page-store">
+      <div class="page-hd"><div class="page-title">Store Settings</div></div>
+      <div class="card">
+        <div class="g2">
+          <div>
+            <label>Store Name</label>
+            <input id="cfgName">
+            <label>Tagline</label>
+            <input id="cfgTag">
+            <label>WhatsApp Number (with country code, no +)</label>
+            <input id="cfgWA" placeholder="919509560919">
+          </div>
+          <div>
+            <label>Currency Symbol</label>
+            <input id="cfgCur" placeholder="₹" style="max-width:80px">
+            <label>GST %</label>
+            <input id="cfgGST" type="number" placeholder="5" style="max-width:100px">
+            <label>Free Shipping Above (₹)</label>
+            <input id="cfgFS" type="number" placeholder="15000">
+            <label>Shipping Charge (₹)</label>
+            <input id="cfgSC" type="number" placeholder="299">
+          </div>
+        </div>
+        <div style="margin-top:20px">
+          <button class="btn btn-primary" onclick="saveConfig()">Save Settings</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXPORT -->
+    <div class="page" id="page-export">
+      <div class="page-hd"><div class="page-title">Export / Backup</div></div>
+      <div class="card">
+        <div style="font-size:14px;margin-bottom:12px">Download your current data as a backup, or copy the code to paste into your <code>products.js</code> file.</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="exportProductsJS()">⬇ Download products.js</button>
+          <button class="btn btn-ghost" onclick="exportJSON()">⬇ Download JSON Backup</button>
+          <button class="btn btn-ghost" onclick="resetToDefaults()">↺ Reset to Defaults</button>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <div style="font-weight:600;margin-bottom:10px">products.js Preview</div>
+        <textarea id="exportPreview" style="height:300px;font-family:monospace;font-size:11px;color:rgba(255,255,255,.6)" readonly></textarea>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /wrap -->
+
+<div id="aToast"></div>
+
+<script src="js/products.js"></script>
+<script>
+// ── DATA ACCESS ───────────────────────────────────────────────
+function getProds()  { const s=localStorage.getItem('ss_products');  return s?JSON.parse(s):[...PRODUCTS]; }
+function getCats()   { const s=localStorage.getItem('ss_categories');return s?JSON.parse(s):[...CATEGORIES]; }
+function getCfg()    { const s=localStorage.getItem('ss_config');    return s?JSON.parse(s):{...STORE_CONFIG}; }
+function saveProds(d){ localStorage.setItem('ss_products',JSON.stringify(d)); }
+function saveCats(d) { localStorage.setItem('ss_categories',JSON.stringify(d)); }
+function saveCfg(d)  { localStorage.setItem('ss_config',JSON.stringify(d)); }
+
+// ── NAV ───────────────────────────────────────────────────────
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.sb-item').forEach(b=>{ if(b.textContent.toLowerCase().includes(id)) b.classList.add('active'); });
+  if(id==='dashboard') renderDash();
+  if(id==='products')  renderProdList();
+  if(id==='categories')renderCatList();
+  if(id==='store')     loadConfig();
+  if(id==='export')    renderExport();
+}
+
+// ── TOAST ─────────────────────────────────────────────────────
+let tt;
+function toast(msg,err=false){
+  const el=document.getElementById('aToast');
+  el.textContent=msg; el.style.borderColor=err?'#e06060':'var(--accent)'; el.style.color=err?'#e06060':'var(--accent)';
+  el.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>el.classList.remove('show'),3000);
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────────
+function renderDash(){
+  const prods=getProds(); const cats=getCats(); const cfg=getCfg();
+  document.getElementById('statsGrid').innerHTML=`
+    <div class="stat-card"><div class="stat-num">${prods.length}</div><div class="stat-lab">Total Products</div></div>
+    <div class="stat-card"><div class="stat-num">${cats.length}</div><div class="stat-lab">Categories</div></div>
+    <div class="stat-card"><div class="stat-num">${prods.filter(p=>p.badge==='new').length}</div><div class="stat-lab">New Arrivals</div></div>
+    <div class="stat-card"><div class="stat-num">${prods.filter(p=>p.badge==='hot').length}</div><div class="stat-lab">Hot Items</div></div>
+    <div class="stat-card"><div class="stat-num">${cfg.currency}${Math.min(...prods.map(p=>p.price)).toLocaleString('en-IN')}</div><div class="stat-lab">Starting Price</div></div>
+    <div class="stat-card"><div class="stat-num">${cfg.currency}${Math.max(...prods.map(p=>p.price)).toLocaleString('en-IN')}</div><div class="stat-lab">Top Price</div></div>`;
+}
+
+// ── PRODUCT LIST ──────────────────────────────────────────────
+function renderProdList(){
+  const prods=getProds();
+  document.getElementById('prodCount').textContent=`(${prods.length})`;
+  document.getElementById('prodListItems').innerHTML = prods.map(p=>{
+    const imgs = p.images&&p.images.length ? p.images : (p.image?[p.image]:[]);
+    const bdg  = p.badge ? `<span class="badge badge-${p.badge}">${p.badge.toUpperCase()}</span>` : '';
+    return `<div class="prod-row" onclick="editProduct(${p.id})">
+      <div style="width:52px;height:52px;border-radius:4px;overflow:hidden;background:${p.bgStyle};flex-shrink:0;display:flex;align-items:center;justify-content:center">
+        ${imgs[0]?`<img src="${imgs[0]}" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display='none'">`:'<span style="color:rgba(201,168,76,.4);font-size:18px">✦</span>'}
+      </div>
+      <div class="pr-info">
+        <div class="pr-name">${p.name} ${bdg}</div>
+        <div class="pr-meta">${p.fabric} · ${p.category} · ${(p.images||[p.image||'']).filter(Boolean).length} image(s)${p.video?' · 📹 video':''}</div>
+      </div>
+      <div class="pr-price">₹${p.price.toLocaleString('en-IN')}</div>
+    </div>`;
+  }).join('');
+}
+
+// ── PRODUCT EDITOR ────────────────────────────────────────────
+let editProdId = null;
+let edImages   = [];
+let edColors   = [];
+let edSizes    = [];
+const ALL_SIZES = ['34','36','38','40','42','44','46','48','50','52'];
+
+function openNewProduct(){
+  editProdId=null; edImages=[]; edColors=['#C9A84C','#1A1714']; edSizes=['38','40','42','44'];
+  document.getElementById('editorTitle').textContent='New Product';
+  document.getElementById('btnDeleteProd').style.display='none';
+  clearEditor();
+  buildCatSelect(null);
+  buildSzGrid(edSizes);
+  renderImgList();
+  renderColors();
+  document.getElementById('prodList').style.display='none';
+  document.getElementById('prodEditor').style.display='block';
+}
+
+function editProduct(id){
+  const p = getProds().find(x=>x.id===id); if(!p) return;
+  editProdId = id;
+  edImages   = p.images ? [...p.images] : (p.image ? [p.image] : []);
+  edColors   = p.colors ? [...p.colors] : [];
+  edSizes    = p.sizes  ? [...p.sizes]  : [];
+  document.getElementById('editorTitle').textContent='Edit Product';
+  document.getElementById('btnDeleteProd').style.display='inline-block';
+  document.getElementById('eN').value   = p.name;
+  document.getElementById('eF').value   = p.fabric;
+  document.getElementById('eD').value   = p.description;
+  document.getElementById('eP').value   = p.price;
+  document.getElementById('eOP').value  = p.originalPrice||0;
+  document.getElementById('eBadge').value = p.badge||'';
+  document.getElementById('eVid').value  = p.video||'';
+  document.getElementById('eBg').value   = p.bgStyle||'';
+  buildCatSelect(p.category);
+  buildSzGrid(edSizes);
+  renderImgList();
+  renderColors();
+  document.getElementById('prodList').style.display='none';
+  document.getElementById('prodEditor').style.display='block';
+}
+
+function closeProdEditor(){
+  document.getElementById('prodList').style.display='block';
+  document.getElementById('prodEditor').style.display='none';
+  renderProdList();
+}
+
+function clearEditor(){
+  ['eN','eF','eD','eP','eOP','eVid','eBg'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('eBadge').value='';
+}
+
+function buildCatSelect(sel){
+  const cats=getCats();
+  document.getElementById('eCat').innerHTML=cats.map(c=>
+    `<option value="${c.id}" ${c.id===sel?'selected':''}>${c.label}</option>`
+  ).join('');
+}
+
+function buildSzGrid(active){
+  document.getElementById('eSzGrid').innerHTML=ALL_SIZES.map(s=>`
+    <label style="display:flex;align-items:center;gap:5px;cursor:pointer;font-size:13px;text-transform:none;margin:0;color:${active.includes(s)?'var(--accent)':'var(--muted)'}">
+      <input type="checkbox" value="${s}" ${active.includes(s)?'checked':''} onchange="toggleSz('${s}',this.checked)" style="width:auto;accent-color:var(--accent)">
+      ${s}"
+    </label>`).join('');
+}
+
+function toggleSz(sz,checked){
+  if(checked && !edSizes.includes(sz)) edSizes.push(sz);
+  if(!checked) edSizes=edSizes.filter(s=>s!==sz);
+  edSizes.sort((a,b)=>parseInt(a)-parseInt(b));
+}
+
+function addImage(){
+  const v=document.getElementById('imgInput').value.trim();
+  if(!v) return;
+  edImages.push(v);
+  document.getElementById('imgInput').value='';
+  renderImgList();
+}
+
+function removeImage(i){
+  edImages.splice(i,1);
+  renderImgList();
+}
+
+function renderImgList(){
+  document.getElementById('imgList').innerHTML=edImages.map((src,i)=>`
+    <div class="img-chip">
+      ${src ? `<img src="${src}" style="width:24px;height:24px;object-fit:cover;border-radius:2px" onerror="this.style.display='none'">` : ''}
+      <span style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${src}</span>
+      <button onclick="removeImage(${i})" title="Remove">✕</button>
+    </div>`).join('');
+}
+
+function addColor(){
+  const v=document.getElementById('colPicker').value;
+  edColors.push(v);
+  renderColors();
+}
+
+function removeColor(i){ edColors.splice(i,1); renderColors(); }
+
+function renderColors(){
+  document.getElementById('colorRow').innerHTML=edColors.map((c,i)=>`
+    <div class="color-chip" style="background:${c}" title="${c}">
+      <div class="del-c" onclick="removeColor(${i})">✕</div>
+    </div>`).join('');
+}
+
+function saveProduct(){
+  const prods=getProds();
+  const name=document.getElementById('eN').value.trim();
+  if(!name){ toast('Product name is required',true); return; }
+  const obj={
+    id: editProdId || (Math.max(0,...prods.map(p=>p.id))+1),
+    name,
+    fabric:      document.getElementById('eF').value.trim(),
+    description: document.getElementById('eD').value.trim(),
+    price:       parseFloat(document.getElementById('eP').value)||0,
+    originalPrice:parseFloat(document.getElementById('eOP').value)||0,
+    category:    document.getElementById('eCat').value,
+    badge:       document.getElementById('eBadge').value,
+    colors:      edColors,
+    sizes:       edSizes,
+    images:      edImages,
+    video:       document.getElementById('eVid').value.trim(),
+    bgStyle:     document.getElementById('eBg').value.trim()||'linear-gradient(135deg,#1A1714,#2C2416)'
+  };
+  if(editProdId){
+    const idx=prods.findIndex(p=>p.id===editProdId);
+    prods[idx]=obj;
+  } else {
+    prods.push(obj);
+  }
+  saveProds(prods);
+  toast('✦ Product saved!');
+  closeProdEditor();
+}
+
+function deleteProduct(){
+  if(!confirm('Delete this product?')) return;
+  const prods=getProds().filter(p=>p.id!==editProdId);
+  saveProds(prods);
+  toast('Product deleted');
+  closeProdEditor();
+}
+
+// ── CATEGORIES ────────────────────────────────────────────────
+let editCatId=null;
+
+function renderCatList(){
+  const cats=getCats();
+  document.getElementById('catListItems').innerHTML=cats.map((c,i)=>`
+    <div class="cat-row">
+      <div class="cat-swatch" style="background:${c.bg}"></div>
+      <div class="cat-row-info">
+        <div class="cat-row-label">${c.label}</div>
+        <div class="cat-row-id">ID: ${c.id} · ${c.subLabel}</div>
+      </div>
+      <button class="btn btn-ghost" style="font-size:12px" onclick="editCat('${c.id}')">Edit</button>
+    </div>`).join('');
+}
+
+function openNewCat(){
+  editCatId=null;
+  document.getElementById('catEditorTitle').textContent='New Category';
+  document.getElementById('btnDeleteCat').style.display='none';
+  ['cId','cLabel','cSub','cBg'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('catEditor').style.display='block';
+}
+
+function editCat(id){
+  const c=getCats().find(x=>x.id===id); if(!c) return;
+  editCatId=id;
+  document.getElementById('catEditorTitle').textContent='Edit Category';
+  document.getElementById('btnDeleteCat').style.display='inline-block';
+  document.getElementById('cId').value   =c.id;
+  document.getElementById('cLabel').value=c.label;
+  document.getElementById('cSub').value  =c.subLabel;
+  document.getElementById('cBg').value   =c.bg;
+  document.getElementById('cBgPreview').style.background=c.bg;
+  document.getElementById('catEditor').style.display='block';
+}
+
+document.getElementById('cBg').addEventListener('input',function(){
+  document.getElementById('cBgPreview').style.background=this.value;
+});
+
+function saveCat(){
+  const cats=getCats();
+  const id   =document.getElementById('cId').value.trim().toLowerCase().replace(/\s+/g,'_');
+  const label=document.getElementById('cLabel').value.trim();
+  if(!id||!label){ toast('ID and Label are required',true); return; }
+  const obj={ id, label, subLabel:document.getElementById('cSub').value.trim(), bg:document.getElementById('cBg').value.trim()||'linear-gradient(to bottom,#1A1714,#2C2416)' };
+  if(editCatId){
+    const idx=cats.findIndex(c=>c.id===editCatId);
+    cats[idx]=obj;
+  } else {
+    cats.push(obj);
+  }
+  saveCats(cats);
+  toast('✦ Category saved!');
+  closeCatEditor();
+  renderCatList();
+}
+
+function deleteCat(){
+  if(!confirm('Delete this category?')) return;
+  const cats=getCats().filter(c=>c.id!==editCatId);
+  saveCats(cats);
+  toast('Category deleted');
+  closeCatEditor();
+  renderCatList();
+}
+
+function closeCatEditor(){ document.getElementById('catEditor').style.display='none'; }
+
+// ── STORE CONFIG ──────────────────────────────────────────────
+function loadConfig(){
+  const c=getCfg();
+  document.getElementById('cfgName').value=c.storeName||'';
+  document.getElementById('cfgTag').value =c.tagline||'';
+  document.getElementById('cfgWA').value  =c.whatsappNumber||'';
+  document.getElementById('cfgCur').value =c.currency||'₹';
+  document.getElementById('cfgGST').value =c.gstPercent||5;
+  document.getElementById('cfgFS').value  =c.freeShippingAbove||15000;
+  document.getElementById('cfgSC').value  =c.shippingCharge||299;
+}
+
+function saveConfig(){
+  saveCfg({
+    storeName:        document.getElementById('cfgName').value.trim(),
+    tagline:          document.getElementById('cfgTag').value.trim(),
+    whatsappNumber:   document.getElementById('cfgWA').value.trim(),
+    currency:         document.getElementById('cfgCur').value.trim()||'₹',
+    gstPercent:       parseFloat(document.getElementById('cfgGST').value)||5,
+    freeShippingAbove:parseFloat(document.getElementById('cfgFS').value)||15000,
+    shippingCharge:   parseFloat(document.getElementById('cfgSC').value)||299
+  });
+  toast('✦ Settings saved!');
+}
+
+// ── EXPORT ────────────────────────────────────────────────────
+function buildProductsJS(){
+  const prods=getProds(); const cats=getCats(); const cfg=getCfg();
+  return `// SHERWANI SONS — PRODUCT CATALOG (Auto-exported from Admin Panel)\n\nconst PRODUCTS = ${JSON.stringify(prods,null,2)};\n\nconst STORE_CONFIG = ${JSON.stringify(cfg,null,2)};\n\nconst CATEGORIES = ${JSON.stringify(cats,null,2)};\n`;
+}
+
+function renderExport(){ document.getElementById('exportPreview').value=buildProductsJS(); }
+
+function exportProductsJS(){
+  const blob=new Blob([buildProductsJS()],{type:'text/javascript'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='products.js'; a.click();
+  toast('✦ products.js downloaded!');
+}
+
+function exportJSON(){
+  const data={products:getProds(),categories:getCats(),config:getCfg(),exportedAt:new Date().toISOString()};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='sherwani-backup.json'; a.click();
+  toast('✦ JSON backup downloaded!');
+}
+
+function resetToDefaults(){
+  if(!confirm('Reset all data to original defaults? This cannot be undone.')) return;
+  localStorage.removeItem('ss_products');
+  localStorage.removeItem('ss_categories');
+  localStorage.removeItem('ss_config');
+  toast('Reset to defaults');
+  showPage('dashboard');
+}
+
+// Init
+renderDash();
+</script>
+</body>
+</html>

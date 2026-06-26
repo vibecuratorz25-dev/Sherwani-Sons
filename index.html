@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <meta name="description" content="Sherwani Sons — Handcrafted Sherwanis & Gents Couture. Three generations of royal craftsmanship.">
+  <title>Sherwani Sons — Royal Indian Menswear</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- NAVIGATION -->
+<nav id="nb">
+  <div class="nav-logo" onclick="goTo('hero')">Sherwani Sons</div>
+  <ul class="nav-desktop">
+    <li><a onclick="filterProducts('all',null);goTo('products')">Collections</a></li>
+    <li><a onclick="goTo('lookbook')">Lookbook</a></li>
+    <li><a onclick="goTo('story')">Heritage</a></li>
+    <li><a onclick="goTo('testimonials')">Reviews</a></li>
+    <li><a href="admin.html" style="color:var(--accent);font-weight:600">⚙ Admin</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="nav-icon" onclick="openSzGuide()" aria-label="Size guide" title="Size Guide">◎</button>
+    <button class="nav-icon" onclick="openWishlist()" aria-label="Wishlist" title="Wishlist">♡</button>
+    <button class="nav-icon" onclick="openCart()" aria-label="Cart" title="Cart">
+      ✦ <span class="cart-badge" id="cBadge">0</span>
+    </button>
+    <button class="hamburger" id="hbg" onclick="toggleMenu()" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mMenu">
+  <ul>
+    <li><a onclick="filterProducts('all',null);goTo('products');closeMenu()">All Collections</a></li>
+    <li><a onclick="filterProducts('sherwani',null);goTo('products');closeMenu()">Sherwanis</a></li>
+    <li><a onclick="filterProducts('kurta',null);goTo('products');closeMenu()">Kurta Sets</a></li>
+    <li><a onclick="filterProducts('indo',null);goTo('products');closeMenu()">Indo-Western</a></li>
+    <li><a onclick="filterProducts('achkan',null);goTo('products');closeMenu()">Achkan & Bandhgala</a></li>
+    <li><a onclick="goTo('lookbook');closeMenu()">Lookbook</a></li>
+    <li><a onclick="goTo('story');closeMenu()">Our Heritage</a></li>
+    <li><a onclick="goTo('testimonials');closeMenu()">Reviews</a></li>
+    <li><a href="admin.html" style="color:var(--accent)">⚙ Admin Panel</a></li>
+  </ul>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-pattern"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-content">
+    <div class="hero-badge">New Collection — Summer 2026</div>
+    <h1 class="hero-title">The Art of<br><em>Royal Attire</em></h1>
+    <p class="hero-sub">Handcrafted Sherwanis &amp; Gents Couture</p>
+    <div class="hero-ctas">
+      <button class="btn-gold" onclick="goTo('products')">Explore Collection</button>
+      <button class="btn-outline-w" onclick="goTo('lookbook')">View Lookbook</button>
+    </div>
+  </div>
+  <div class="hero-scroll" onclick="goTo('categories')">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- MARQUEE STRIP -->
+<div class="marquee-wrap">
+  <div class="marquee-inner">
+    <span>Handcrafted Excellence</span><span class="dot">✦</span>
+    <span>Pure Silk &amp; Zari</span><span class="dot">✦</span>
+    <span>Royal Embroidery</span><span class="dot">✦</span>
+    <span>Bespoke Tailoring</span><span class="dot">✦</span>
+    <span>Heritage Craftsmanship</span><span class="dot">✦</span>
+    <span>Free Shipping Pan India</span><span class="dot">✦</span>
+    <span>30-Day Returns</span><span class="dot">✦</span>
+    <span>Handcrafted Excellence</span><span class="dot">✦</span>
+    <span>Pure Silk &amp; Zari</span><span class="dot">✦</span>
+    <span>Royal Embroidery</span><span class="dot">✦</span>
+    <span>Bespoke Tailoring</span><span class="dot">✦</span>
+    <span>Heritage Craftsmanship</span><span class="dot">✦</span>
+    <span>Free Shipping Pan India</span><span class="dot">✦</span>
+    <span>30-Day Returns</span><span class="dot">✦</span>
+  </div>
+</div>
+
+<!-- CATEGORIES (dynamically rendered by app.js) -->
+<section id="categories">
+  <div class="sec-head reveal">
+    <p class="eyebrow">Shop by Occasion</p>
+    <h2 class="sec-title">Curated <em>Collections</em></h2>
+  </div>
+  <div class="cat-grid" id="catGrid">
+    <!-- rendered by renderCategoryCards() -->
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section id="products">
+  <div class="sec-head reveal">
+    <p class="eyebrow">Curated Picks</p>
+    <h2 class="sec-title sec-title-light">Featured <em>Pieces</em></h2>
+  </div>
+  <div class="filter-wrap" id="filterTabs">
+    <!-- rendered by renderFilterTabs() -->
+  </div>
+  <div class="prod-grid" id="pGrid"></div>
+</section>
+
+<!-- OUR STORY / HERITAGE -->
+<section id="story">
+  <div class="story-inner reveal">
+    <p class="story-tag">Our Heritage</p>
+    <h2 class="story-h">Where Tradition Meets<br><em>Modern Luxury</em></h2>
+    <p class="story-p">Born from a lineage of master craftsmen in Lucknow, Sherwani Sons brings three generations of embroidery artistry to the modern gentleman. Each piece is a conversation between the hands that made it and the man who wears it — written in silk, zari, and time.</p>
+    <p class="story-p">Every sherwani takes 40 to 120 hours of hand-embroidery. We work with 200+ karigars across Varanasi, Lucknow, and Bhopal, ensuring their craft lives on in every seam we stitch.</p>
+    <button class="btn-gold" onclick="goTo('products')">Explore the Collection</button>
+    <div class="story-stats">
+      <div><div class="s-num">3<span>rd</span></div><div class="s-lab">Generation</div></div>
+      <div><div class="s-num">200<span>+</span></div><div class="s-lab">Karigars</div></div>
+      <div><div class="s-num">15<span>k</span></div><div class="s-lab">Weddings Dressed</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- LOOKBOOK -->
+<section id="lookbook" style="padding:80px 5vw;">
+  <div class="sec-head reveal">
+    <p class="eyebrow">Visual Stories</p>
+    <h2 class="sec-title">The Lookbook <em>2026</em></h2>
+  </div>
+  <div class="look-grid reveal">
+    <div class="look-item big" onclick="filterProducts('sherwani',null);goTo('products')">
+      <div class="lbg" style="background:linear-gradient(160deg,#1A1200,#3D2B00 60%,#1A1200)"></div>
+      <div class="look-label"><p class="look-tag">Featured Look</p><p class="look-name">The Golden Nawab</p></div>
+    </div>
+    <div class="look-item" onclick="filterProducts('sherwani',null);goTo('products')">
+      <div class="lbg" style="background:linear-gradient(160deg,#001A0A,#003D1A 60%,#001A0A)"></div>
+      <div class="look-label"><p class="look-name">Monsoon Groom</p></div>
+    </div>
+    <div class="look-item" onclick="filterProducts('achkan',null);goTo('products')">
+      <div class="lbg" style="background:linear-gradient(160deg,#1A001A,#3D003D 60%,#1A001A)"></div>
+      <div class="look-label"><p class="look-name">Evening Achkan</p></div>
+    </div>
+    <div class="look-item" onclick="filterProducts('kurta',null);goTo('products')">
+      <div class="lbg" style="background:linear-gradient(160deg,#00001A,#00003D 60%,#00001A)"></div>
+      <div class="look-label"><p class="look-name">The Minimalist</p></div>
+    </div>
+    <div class="look-item" onclick="filterProducts('achkan',null);goTo('products')">
+      <div class="lbg" style="background:linear-gradient(160deg,#1A0000,#3D0000 60%,#1A0000)"></div>
+      <div class="look-label"><p class="look-name">Royal Bandhgala</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="sec-head reveal">
+    <p class="eyebrow">Voices of Trust</p>
+    <h2 class="sec-title sec-title-light">What Our Patrons <em>Say</em></h2>
+  </div>
+  <div class="testi-wrapper">
+    <div class="testi-track" id="tTrack">
+      <div class="testi-card"><div class="stars">★★★★★</div><div class="quote-m">"</div><p class="testi-txt">The embroidery on my wedding sherwani was so intricate that guests thought I had it made abroad. The craftsmanship is absolutely world-class.</p><div class="testi-auth"><div class="t-ava">AK</div><div><div class="t-name">Arjun Khanna</div><div class="t-loc">Mumbai, Maharashtra</div></div></div></div>
+      <div class="testi-card"><div class="stars">★★★★★</div><div class="quote-m">"</div><p class="testi-txt">Three generations of my family have worn Riyasat. From my grandfather's engagement to my son's wedding — there is simply no comparison in quality.</p><div class="testi-auth"><div class="t-ava">RS</div><div><div class="t-name">Ranveer Singh</div><div class="t-loc">Delhi, NCR</div></div></div></div>
+      <div class="testi-card"><div class="stars">★★★★★</div><div class="quote-m">"</div><p class="testi-txt">I had very specific requirements for my reception kurta set. The team understood every detail. The final piece was beyond what I had imagined.</p><div class="testi-auth"><div class="t-ava">PM</div><div><div class="t-name">Pratik Mehta</div><div class="t-loc">Ahmedabad, Gujarat</div></div></div></div>
+      <div class="testi-card"><div class="stars">★★★★★</div><div class="quote-m">"</div><p class="testi-txt">The Banarasi silk sherwani arrived in stunning packaging. Every button, every stitch — you can feel the love that goes into these garments.</p><div class="testi-auth"><div class="t-ava">VN</div><div><div class="t-name">Vikram Nair</div><div class="t-loc">Bangalore, Karnataka</div></div></div></div>
+    </div>
+  </div>
+  <div class="t-nav">
+    <button class="tnav-btn" onclick="slideT(-1)" aria-label="Previous">←</button>
+    <button class="tnav-btn" onclick="slideT(1)"  aria-label="Next">→</button>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section id="newsletter">
+  <div class="nl-inner reveal">
+    <p class="eyebrow">Stay in the Loop</p>
+    <h2 class="nl-title">First Access to<br><em>New Collections</em></h2>
+    <p class="nl-sub">Join our circle of discerning patrons. Receive early access to new collections, exclusive offers, and styling notes from our design atelier.</p>
+    <div class="nl-form">
+      <input type="email" class="nl-input" placeholder="Your email address" id="emailInp">
+      <button class="btn-gold" onclick="doSubscribe()">Subscribe</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="foot-logo">Sherwani Sons</div>
+  <p class="foot-tag">Three generations of royal craftsmanship, brought to the modern gentleman.</p>
+  <div class="foot-cols">
+    <div>
+      <p class="foot-col-t">Collections</p>
+      <ul class="foot-lnks">
+        <li><a onclick="filterProducts('sherwani',null);goTo('products')">Wedding Sherwanis</a></li>
+        <li><a onclick="filterProducts('kurta',null);goTo('products')">Kurta Sets</a></li>
+        <li><a onclick="filterProducts('indo',null);goTo('products')">Indo-Western</a></li>
+        <li><a onclick="filterProducts('achkan',null);goTo('products')">Achkan &amp; Bandhgala</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="foot-col-t">Services</p>
+      <ul class="foot-lnks"><li><a onclick="openSzGuide()">Size Guide</a></li><li><a>Bespoke Tailoring</a></li><li><a>Alterations</a></li><li><a>Gift Packaging</a></li></ul>
+    </div>
+    <div>
+      <p class="foot-col-t">Support</p>
+      <ul class="foot-lnks"><li><a>Care Instructions</a></li><li><a>Shipping Policy</a></li><li><a>Returns &amp; Exchange</a></li><li><a onclick="openCart()">Track Order</a></li></ul>
+    </div>
+    <div>
+      <p class="foot-col-t">Contact</p>
+      <ul class="foot-lnks"><li><a href="https://wa.me/919509560919" target="_blank">WhatsApp Us</a></li><li><a>Book Appointment</a></li><li><a>Store Locator</a></li></ul>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <span class="foot-copy">© 2026 Sherwani Sons. All rights reserved.</span>
+    <div class="foot-soc">
+      <div class="soc-btn" title="Facebook">f</div>
+      <div class="soc-btn" title="Instagram">in</div>
+      <div class="soc-btn" title="Pinterest">✦</div>
+      <div class="soc-btn" title="YouTube">▶</div>
+    </div>
+  </div>
+</footer>
+
+<!-- CART DRAWER -->
+<div class="cart-ov" id="cOv" onclick="closeCart();closeWishlist()"></div>
+<div class="cart-dr" id="cDr">
+  <div class="cart-pull"></div>
+  <div class="cart-hd">
+    <h3 class="cart-ttl">Your Selection</h3>
+    <button class="cart-cls" onclick="closeCart()" aria-label="Close cart">✕</button>
+  </div>
+  <div class="cart-items-wrap" id="cItems"></div>
+  <div id="cFt" style="display:none">
+    <div id="cSummary"></div>
+    <div style="padding:0 20px 16px">
+      <button class="chk-btn" onclick="proceedToWhatsApp()">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.117.554 4.103 1.523 5.828L.057 23.57l5.887-1.545A11.935 11.935 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.75a9.731 9.731 0 0 1-4.964-1.362l-.356-.211-3.695.969.986-3.604-.232-.371A9.712 9.712 0 0 1 2.25 12C2.25 6.615 6.615 2.25 12 2.25S21.75 6.615 21.75 12 17.385 21.75 12 21.75z"/></svg>
+        Order via WhatsApp
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- WISHLIST DRAWER -->
+<div class="wl-dr" id="wlDr">
+  <div class="cart-pull"></div>
+  <div class="cart-hd">
+    <h3 class="cart-ttl">Wishlist ♡</h3>
+    <button class="cart-cls" onclick="closeWishlist()" aria-label="Close wishlist">✕</button>
+  </div>
+  <div class="cart-items-wrap" id="wlItems"></div>
+</div>
+
+<!-- QUICK VIEW MODAL (Multi-image + Video Gallery) -->
+<div class="qv-overlay" id="qvOv" onclick="if(event.target===this)closeQV()">
+  <div class="qv-box">
+    <button class="qv-close" onclick="closeQV()" aria-label="Close">✕</button>
+    <!-- Gallery -->
+    <div class="qv-img" id="qvGallery" style="position:relative;overflow:hidden;min-height:340px;border-radius:4px">
+      <!-- Dynamically built by openQV() -->
+    </div>
+    <!-- Thumbnails -->
+    <div class="qv-thumbs-row" id="qvThumbs"></div>
+    <!-- Info panel -->
+    <div class="qv-info">
+      <p class="qv-fab" id="qvFab"></p>
+      <h3 class="qv-name" id="qvName"></h3>
+      <p class="qv-desc" id="qvDesc"></p>
+      <div class="qv-price-row">
+        <span class="qv-price" id="qvPrice"></span>
+        <span class="qv-orig" id="qvOrig"></span>
+        <span class="qv-save" id="qvSave"></span>
+      </div>
+      <p class="qv-sec-label">Colour</p>
+      <div class="qv-colors" id="qvColors"></div>
+      <p class="qv-sec-label">Size (Chest in inches)</p>
+      <div class="qv-sizes" id="qvSizes"></div>
+      <button class="qv-atc" onclick="addFromQV()">Add to Cart</button>
+    </div>
+  </div>
+</div>
+
+<!-- SIZE GUIDE -->
+<div class="sz-ov" id="szOv" onclick="if(event.target===this)closeSzGuide()">
+  <div class="sz-box">
+    <div class="sz-pull"></div>
+    <p class="sz-ey">Measurement Guide</p>
+    <h3 class="sz-title">Find Your Perfect Fit</h3>
+    <p class="sz-sub">Select your chest size in inches</p>
+    <div class="sz-grid">
+      <button class="sz-btn" onclick="selSzBtn(this)">34"</button>
+      <button class="sz-btn" onclick="selSzBtn(this)">36"</button>
+      <button class="sz-btn" onclick="selSzBtn(this)">38"</button>
+      <button class="sz-btn" onclick="selSzBtn(this)">40"</button>
+      <button class="sz-btn" onclick="selSzBtn(this)">42"</button>
+      <button class="sz-btn" onclick="selSzBtn(this)">44"</button>
+      <button class="sz-btn" onclick="selSzBtn(this)">46"</button>
+      <button class="sz-btn" onclick="selSzBtn(this)">48"</button>
+      <button class="sz-btn" onclick="selSzBtn(this)">50"</button>
+      <button class="sz-btn" onclick="selSzBtn(this)">52"</button>
+    </div>
+    <table style="width:100%;font-size:11px;color:rgba(255,255,255,.35);border-collapse:collapse;margin-bottom:20px">
+      <tr><th style="text-align:left;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)">Label</th><th style="text-align:left;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)">Chest</th><th style="text-align:left;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)">Waist</th></tr>
+      <tr><td style="padding:5px 0">S</td><td>34"–36"</td><td>28"–30"</td></tr>
+      <tr><td style="padding:5px 0">M</td><td>38"–40"</td><td>32"–34"</td></tr>
+      <tr><td style="padding:5px 0">L</td><td>42"–44"</td><td>36"–38"</td></tr>
+      <tr><td style="padding:5px 0">XL</td><td>46"–48"</td><td>40"–42"</td></tr>
+      <tr><td style="padding:5px 0">XXL</td><td>50"–52"</td><td>44"–46"</td></tr>
+    </table>
+    <button class="sz-confirm" onclick="confirmSz()">Save My Size</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toastEl">
+  <span class="tg">✦</span> <span id="toastTxt">Added to cart</span>
+</div>
+
+<!-- SCRIPTS -->
+<script src="js/products.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
